@@ -7,12 +7,10 @@ import org.example.model.Budget;
  */
 public class LowRemainingBalanceRule extends AbstractRecommendationRule {
 
-    private double thresholdPercentage;
 
     // Check if the thresholdPercentage is between 0 and 100
     public LowRemainingBalanceRule(String ruleName, double thresholdPercentage) {
         super(ruleName);
-        this.thresholdPercentage = thresholdPercentage;
     }
 
     // Common method used to evaluate the remaining budget
@@ -20,8 +18,9 @@ public class LowRemainingBalanceRule extends AbstractRecommendationRule {
     public String evaluate(Budget budget) {
         double remainingPercentage = (budget.getRemainingBalance() / budget.getAvailableAmount()) * 100;
 
-        if (remainingPercentage <= thresholdPercentage) {
-            return "Warning: Remaining balance is below " + thresholdPercentage + "% in budget " + budget.getName();
+        if (remainingPercentage <= budget.getNotifyThresholdPercentage()) {
+            return "Warning: Remaining balance is below " + budget.getNotifyThresholdPercentage()
+                    + "% in budget " + budget.getName();
         }
         return null;
     }

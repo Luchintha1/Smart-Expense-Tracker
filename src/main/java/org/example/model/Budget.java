@@ -12,16 +12,18 @@ public class Budget {
     private LocalDate endDate;
     private Currency currency;
     private List<Category> categories;
+    private double notifyThresholdPercentage;
 
     // Budget class constructor
     public Budget(String name, double availableAmount, LocalDate startDate, LocalDate endDate, Currency currency,
-                  List<Category> categories){
+                  List<Category> categories, double notifyThresholdPercentage){
         this.name = name;
         this.availableAmount = availableAmount;
         this.startDate = startDate;
         this.endDate = endDate;
         this.currency = currency;
         this.categories = categories;
+        this.notifyThresholdPercentage = notifyThresholdPercentage;
     }
 
     // Method return the budget name
@@ -54,9 +56,19 @@ public class Budget {
         return this.categories;
     }
 
+    // Return the notify Threshold
+    public double getNotifyThresholdPercentage() {
+        return notifyThresholdPercentage;
+    }
+
     // Allow to rename the budget
     public void renameBudget(String newName){
         this.name = newName;
+    }
+
+    // Allow to update the threshold
+    public void updateThreshold(double newThreshold){
+        this.notifyThresholdPercentage = newThreshold;
     }
 
     // Method allow update the availableAmount

@@ -33,6 +33,11 @@ public class ExpenseManager {
         return null;
     }
 
+    // Return the budget
+    public Budget getBudget(){
+        return budget;
+    }
+
     // Check if the expense exists in a specific category
     public Expense findExpense(Category category, String expenseName) {
         // Check if category or expenseName cannot be null/empty
