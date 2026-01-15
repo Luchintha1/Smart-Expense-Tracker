@@ -16,7 +16,5 @@ public abstract class AbstractRecommendationRule implements RecommendationRule {
         return (budget.getTotalSpent() / budget.getAvailableAmount()) * 100;
     }
 
-    // Common method to all the rule classes
-    public abstract String getRuleDescription();
 }
 

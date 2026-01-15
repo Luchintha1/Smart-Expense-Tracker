@@ -6,6 +6,10 @@ import org.example.services.ExpenseManager;
 import javax.swing.*;
 import java.awt.*;
 
+/*
+    CategoryFormDialog class is responsbile for creating a popup window to add new category
+    to the selected budget
+ */
 public class CategoryFormDialog extends JDialog {
 
     private JTextField nameField;
@@ -13,15 +17,15 @@ public class CategoryFormDialog extends JDialog {
     private ExpenseManager expenseManager;
     private BudgetViewFrame parentFrame;
 
-    public CategoryFormDialog(Frame parent,
-                              ExpenseManager expenseManager,
-                              BudgetViewFrame parentFrame) {
+    // Constructor which takes parent frame and expense manager
+    public CategoryFormDialog(Frame parent, ExpenseManager expenseManager, BudgetViewFrame parentFrame) {
 
         super(parent, "Add Category", true);
         this.expenseManager = expenseManager;
         this.parentFrame = parentFrame;
 
-        setSize(380, 220); // ✅ better size
+        // Set dialog properties
+        setSize(380, 220);
         setLocationRelativeTo(parent);
         setResizable(false);
         setLayout(new BorderLayout(10, 10));
@@ -29,9 +33,10 @@ public class CategoryFormDialog extends JDialog {
         initUI();
     }
 
+    // Initialize UI components
     private void initUI() {
 
-        // ===== FORM PANEL =====
+        // Panel to hold form fields
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
@@ -39,7 +44,7 @@ public class CategoryFormDialog extends JDialog {
         gbc.insets = new Insets(8, 8, 8, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Category Name
+        // Category name input
         gbc.gridx = 0;
         gbc.gridy = 0;
         formPanel.add(new JLabel("Category Name:"), gbc);
@@ -48,7 +53,7 @@ public class CategoryFormDialog extends JDialog {
         nameField = new JTextField(15);
         formPanel.add(nameField, gbc);
 
-        // Allocated Budget
+        // Allocated budget input
         gbc.gridx = 0;
         gbc.gridy = 1;
         formPanel.add(new JLabel("Allocated Budget:"), gbc);
@@ -59,7 +64,7 @@ public class CategoryFormDialog extends JDialog {
 
         add(formPanel, BorderLayout.CENTER);
 
-        // ===== BUTTON PANEL =====
+        // Panel to hold save button
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton saveBtn = new JButton("Save");
 
@@ -69,7 +74,7 @@ public class CategoryFormDialog extends JDialog {
         add(buttonPanel, BorderLayout.SOUTH);
     }
 
-    // ===== LOGIC (UNCHANGED) =====
+    // Save the category to the budget
     private void saveCategory() {
         try {
             String name = nameField.getText().trim();
@@ -79,13 +84,13 @@ public class CategoryFormDialog extends JDialog {
                 throw new IllegalArgumentException();
             }
 
-            // 👇 Category is created here
+            // Create new category object
             Category category = new Category(name, allocated);
 
-            // 👇 Add directly to budget
+            // Add category to the budget
             expenseManager.getBudget().addCategory(category);
 
-            // 👇 Refresh table in parent frame
+            // Refresh parent frame table
             parentFrame.refreshCategoryTable();
 
             dispose();

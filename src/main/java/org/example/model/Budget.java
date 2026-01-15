@@ -61,39 +61,9 @@ public class Budget {
         return notifyThresholdPercentage;
     }
 
-    // Allow to rename the budget
-    public void renameBudget(String newName){
-        this.name = newName;
-    }
-
-    // Allow to update the threshold
-    public void updateThreshold(double newThreshold){
-        this.notifyThresholdPercentage = newThreshold;
-    }
-
-    // Method allow update the availableAmount
-    public void updateIncome(double newAvailableAmount){
-        this.availableAmount = newAvailableAmount;
-    }
-
     // Method allow to add new category
     public void addCategory(Category category){
         this.categories.add(category);
-    }
-
-    // Method allow to remove existing category
-    public void removeCategory(Category category){
-        if(this.categories.contains(category)){
-            this.categories.remove(category);
-        }
-        else{
-            System.out.printf(category + " does not exist in the Category List");
-        }
-    }
-
-    // Method allow to change the currency
-    public void changeCurrency(Currency newCurrency){
-        this.currency = newCurrency;
     }
 
     // Method return the total Expenditure

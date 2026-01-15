@@ -2,9 +2,6 @@ package org.example.rules;
 
 import org.example.model.Budget;
 import org.example.model.Category;
-import org.example.model.Expense;
-
-import java.util.List;
 
 /*
     Class used to check if the category budget exceed
@@ -19,6 +16,7 @@ public class CategoryBudgetExceededRule extends AbstractRecommendationRule {
     /*
         Method that is override from the interface
         Notify the user if any category exceed the limit
+        Override the base class method
      */
     @Override
     public String evaluate(Budget budget) {
@@ -29,12 +27,6 @@ public class CategoryBudgetExceededRule extends AbstractRecommendationRule {
             }
         }
         return null;
-    }
-
-    // Used to add a description to the rule
-    @Override
-    public String getRuleDescription() {
-        return "Rule used to evaluate Category level budget exceeds";
     }
 
 }

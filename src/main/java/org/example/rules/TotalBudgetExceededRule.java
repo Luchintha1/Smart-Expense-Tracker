@@ -6,13 +6,13 @@ import org.example.model.Budget;
  */
 public class TotalBudgetExceededRule extends AbstractRecommendationRule {
 
-    protected TotalBudgetExceededRule(String ruleName) {
+    public TotalBudgetExceededRule(String ruleName) {
         super(ruleName);
     }
 
     /*
         Evaluate the budget and identify total budget is used
-        And notify the user
+        And notify the user. Override the base class method
      */
     @Override
     public String evaluate(Budget budget) {
@@ -22,9 +22,4 @@ public class TotalBudgetExceededRule extends AbstractRecommendationRule {
         return null;
     }
 
-    // Used to add a description to the rule
-    @Override
-    public String getRuleDescription() {
-        return "Rule used to evaluate total budget exceeds";
-    }
 }

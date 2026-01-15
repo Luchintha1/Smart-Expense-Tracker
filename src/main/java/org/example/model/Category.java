@@ -50,7 +50,7 @@ public class Category {
 
     // Check if the cateogry is over the allocated budget to that category
     public boolean isOverBudget() {
-        if(getTotalSpent() > this.allocatedBudget){
+        if (getTotalSpent() > this.allocatedBudget){
             return true;
         }
         else{
