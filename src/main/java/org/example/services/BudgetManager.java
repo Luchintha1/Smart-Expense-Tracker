@@ -1,26 +1,57 @@
 package org.example.services;
 
 import org.example.model.Budget;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/*
+    This class is reposnbile for managing the budget, such as create and delete the budget
+ */
+
 public class BudgetManager {
 
-    /* Defines a list of budgets - All the budgets related the app is stored in this list */
+    /*
+        List is created to display the budgets fetched from a list
+        that store list data from saved file
+     */
     private List<Budget> budgets = new ArrayList<>();
+    private FileStorageService storageService = new FileStorageService();
 
-    // Method to add new budget to the list
+    /*
+        Constructor - load the budget details
+     */
+    public BudgetManager() {
+        try {
+            budgets = storageService.loadAllBudgets();
+        } catch (IOException e) {
+            System.out.println("No saved data found. Starting fresh.");
+        }
+    }
+
+    // Method to add budgets and then use the save method
     public void addBudget(Budget budget) {
         budgets.add(budget);
+        save();
     }
 
-    // Method to remove budget from the budget list
+    // Method to delete budgets and then use the save method
     public void deleteBudget(Budget budget) {
         budgets.remove(budget);
+        save();
     }
 
-    // Display the budget list
+    // Return all the budgets in the list
     public List<Budget> getBudgets() {
         return budgets;
+    }
+
+    // MEthod used to save the budget details in a .csv file to preserve the data
+    private void save() {
+        try {
+            storageService.saveAllBudgets(budgets);
+        } catch (IOException e) {
+            System.out.println("Failed to save budgets");
+        }
     }
 }

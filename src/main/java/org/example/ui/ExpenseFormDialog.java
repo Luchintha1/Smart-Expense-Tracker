@@ -6,6 +6,9 @@ import org.example.services.ExpenseManager;
 import javax.swing.*;
 import java.awt.*;
 
+/*
+    ExpenseFormDialog class is responsbile for adding a new expense to a selected category
+ */
 public class ExpenseFormDialog extends JDialog {
 
     private ExpenseManager expenseManager;
@@ -16,6 +19,7 @@ public class ExpenseFormDialog extends JDialog {
     private JTextField amountField;
     private JTextField descriptionField;
 
+    // Constructor which takes owner frame and managers
     public ExpenseFormDialog(Frame owner,
                              ExpenseManager expenseManager,
                              BudgetViewFrame parent) {
@@ -23,6 +27,7 @@ public class ExpenseFormDialog extends JDialog {
         this.expenseManager = expenseManager;
         this.parent = parent;
 
+        // Set dialog properties
         setSize(350, 280);
         setLocationRelativeTo(owner);
         setLayout(new BorderLayout(10, 10));
@@ -30,6 +35,7 @@ public class ExpenseFormDialog extends JDialog {
         initUI();
     }
 
+    // Initialize UI components
     private void initUI() {
         JPanel form = new JPanel(new GridLayout(4, 2, 10, 10));
         form.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -62,6 +68,7 @@ public class ExpenseFormDialog extends JDialog {
         add(footer, BorderLayout.SOUTH);
     }
 
+    // Save expense to selected category
     private void saveExpense() {
         try {
             String category = (String) categoryBox.getSelectedItem();

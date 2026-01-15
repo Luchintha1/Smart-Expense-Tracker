@@ -1,5 +1,6 @@
 package org.example.ui;
 
+import org.example.model.Budget;
 import org.example.model.Category;
 import org.example.model.Expense;
 import org.example.services.ExpenseManager;
@@ -9,6 +10,10 @@ import javax.swing.event.TableModelEvent;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
+/*
+    CategoryViewFrame class is responsbile for displaying all expenses inside a category
+    and allowing user to edit or delete expenses
+ */
 public class CategoryViewFrame extends JFrame {
 
     private Category category;
@@ -16,12 +21,16 @@ public class CategoryViewFrame extends JFrame {
 
     private JTable table;
     private DefaultTableModel tableModel;
+    private Budget budget;
 
+    // Constructor which takes selected category
     public CategoryViewFrame(Category category, ExpenseManager expenseManager) {
 
         this.category = category;
         this.expenseManager = expenseManager;
+        this.budget = expenseManager.getBudget();
 
+        // Set frame properties
         setTitle("Category - " + category.getName());
         setSize(600, 400);
         setLocationRelativeTo(null);
@@ -32,10 +41,13 @@ public class CategoryViewFrame extends JFrame {
         loadExpenses();
     }
 
+    // Initialize UI components
     private void initUI() {
 
+        // Table model to display expenses
         tableModel = new DefaultTableModel(
-                new String[]{"Expense", "Amount", "Description"}, 0
+                new String[]{budget.getCurrency().getSymbol() + ' ' + "Expense",
+                        budget.getCurrency().getSymbol() + ' ' + "Amount", "Description"}, 0
         ) {
             @Override
             public boolean isCellEditable(int r, int c) {
@@ -46,7 +58,7 @@ public class CategoryViewFrame extends JFrame {
         table = new JTable(tableModel);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        // 🔥 SAVE EXPENSE EDITS
+        // Listen for expense updates
         tableModel.addTableModelListener(e -> {
             if (e.getType() != TableModelEvent.UPDATE) return;
 
@@ -73,6 +85,7 @@ public class CategoryViewFrame extends JFrame {
 
         add(new JScrollPane(table), BorderLayout.CENTER);
 
+        // Button to delete selected expense
         JButton deleteBtn = new JButton("🗑 Delete Expense");
         deleteBtn.addActionListener(e -> deleteExpense());
 
@@ -82,6 +95,7 @@ public class CategoryViewFrame extends JFrame {
         add(bottom, BorderLayout.SOUTH);
     }
 
+    // Load expenses into table
     private void loadExpenses() {
         tableModel.setRowCount(0);
         for (Expense e : category.getExpenses()) {
@@ -93,6 +107,7 @@ public class CategoryViewFrame extends JFrame {
         }
     }
 
+    // Delete selected expense
     private void deleteExpense() {
         int row = table.getSelectedRow();
         if (row == -1) {

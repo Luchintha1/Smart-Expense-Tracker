@@ -14,6 +14,7 @@ public class LowRemainingBalanceRule extends AbstractRecommendationRule {
     }
 
     // Common method used to evaluate the remaining budget
+    //  Override the base class method
     @Override
     public String evaluate(Budget budget) {
         double remainingPercentage = (budget.getRemainingBalance() / budget.getAvailableAmount()) * 100;
@@ -25,14 +26,5 @@ public class LowRemainingBalanceRule extends AbstractRecommendationRule {
         return null;
     }
 
-    // Provide the used budget amount
-    public double budgetUsedPercentage(Budget budget){
-        return usedPercentageCalculator(budget);
-    }
 
-    // Used to add a description to the rule
-    @Override
-    public String getRuleDescription() {
-        return "Rule used to evaluate Budget level balance";
-    }
 }

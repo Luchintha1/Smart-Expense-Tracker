@@ -9,31 +9,38 @@ import javax.swing.*;
 import javax.swing.event.TableModelEvent;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.event.*;
+import java.util.List;
 
+/*
+    BudgetViewFrame class is responsbile for displaying details of a selected budget
+    It allows user to manage categories and expenses
+ */
 public class BudgetViewFrame extends JFrame {
 
     private Budget budget;
     private BudgetManager budgetManager;
     private BudgetListPanel budgetListPanel;
     private ExpenseManager expenseManager;
+    private List<Budget> allBudgets;
 
     private JTable table;
     private DefaultTableModel tableModel;
     private JLabel infoLabel;
 
-    public BudgetViewFrame(Budget budget,
-                           BudgetManager budgetManager,
-                           BudgetListPanel budgetListPanel) {
-
+    // Constructor which takes selected budget and required managers
+    public BudgetViewFrame(Budget budget, BudgetManager budgetManager, BudgetListPanel budgetListPanel,
+            List<Budget> allBudgets
+    ) {
         this.budget = budget;
         this.budgetManager = budgetManager;
         this.budgetListPanel = budgetListPanel;
-        this.expenseManager = new ExpenseManager(budget);
+        this.allBudgets = allBudgets;
 
+        // Create expense manager using selected budget
+        this.expenseManager = new ExpenseManager(budget, allBudgets);
+
+        // Set frame properties
         setTitle("Budget - " + budget.getName());
         setSize(750, 500);
         setLocationRelativeTo(null);
@@ -44,27 +51,32 @@ public class BudgetViewFrame extends JFrame {
         loadCategories();
     }
 
-    // ================= UI =================
+    // Initialize UI components for budget view
     private void initUI() {
 
+        // Label to display income, spent and remaining balance
         infoLabel = new JLabel();
         infoLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         updateInfoLabel();
         add(infoLabel, BorderLayout.NORTH);
 
+        // Table model to display category details
         tableModel = new DefaultTableModel(
-                new String[]{"Category", "Allocated", "Spent"}, 0
+                new String[]{"Category", budget.getCurrency().getSymbol() + ' ' + "Allocated",
+                        budget.getCurrency().getSymbol() + ' ' + "Spent"}, 0
         ) {
+            // Make spent column read only
             @Override
             public boolean isCellEditable(int row, int column) {
-                return column != 2; // Spent is read-only
+                return column != 2;
             }
         };
 
+        // Create table for categories
         table = new JTable(tableModel);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        // 🔥 OPEN CATEGORY
+        // Detect double click on category row to open category view
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -74,31 +86,38 @@ public class BudgetViewFrame extends JFrame {
             }
         });
 
-        // 🔥 SAVE CATEGORY EDITS
+        // Listen for category edits and save changes
         tableModel.addTableModelListener(e -> {
             if (e.getType() != TableModelEvent.UPDATE) return;
 
             int row = e.getFirstRow();
             String oldName = budget.getCategories().get(row).getName();
-
             String newName = tableModel.getValueAt(row, 0).toString();
-            double newAllocated = Double.parseDouble(
-                    tableModel.getValueAt(row, 1).toString()
-            );
+
+            double newAllocated;
+            try {
+                newAllocated = Double.parseDouble(tableModel.getValueAt(row, 1).toString()
+                );
+            } catch (NumberFormatException ex) {
+                refreshCategoryTable();
+                return;
+            }
 
             expenseManager.updateCategory(oldName, newName, newAllocated);
             refreshCategoryTable();
         });
 
+        // Add table to center of frame
         add(new JScrollPane(table), BorderLayout.CENTER);
 
-        JButton addCategoryBtn = new JButton("➕ Add Category");
-        JButton addExpenseBtn = new JButton("➕ Add Expense");
-        JButton deleteCategoryBtn = new JButton("🗑 Delete Category");
-        JButton deleteBudgetBtn = new JButton("❌ Delete Budget");
-
+        // Buttons for category and expense operations
+        JButton addCategoryBtn = new JButton("Add Category");
+        JButton addExpenseBtn = new JButton("Add Expense");
+        JButton deleteCategoryBtn = new JButton("Delete Category");
+        JButton deleteBudgetBtn = new JButton("Delete Budget");
         deleteBudgetBtn.setForeground(Color.RED);
 
+        // Button actions
         addCategoryBtn.addActionListener(
                 e -> new CategoryFormDialog(this, expenseManager, this).setVisible(true)
         );
@@ -108,6 +127,7 @@ public class BudgetViewFrame extends JFrame {
         deleteCategoryBtn.addActionListener(e -> deleteSelectedCategory());
         deleteBudgetBtn.addActionListener(e -> deleteBudget());
 
+        // Panel to hold all buttons
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttons.add(addCategoryBtn);
         buttons.add(addExpenseBtn);
@@ -117,13 +137,15 @@ public class BudgetViewFrame extends JFrame {
         add(buttons, BorderLayout.SOUTH);
     }
 
-    // ================= OPEN CATEGORY =================
+    // Open category view when category is selected
     private void openCategory() {
         int row = table.getSelectedRow();
         if (row == -1) return;
 
         Category category = budget.getCategories().get(row);
-        CategoryViewFrame frame = new CategoryViewFrame(category, expenseManager);
+
+        CategoryViewFrame frame =
+                new CategoryViewFrame(category, expenseManager);
 
         frame.addWindowListener(new WindowAdapter() {
             @Override
@@ -136,7 +158,7 @@ public class BudgetViewFrame extends JFrame {
         frame.setVisible(true);
     }
 
-    // ================= DATA =================
+    // Load all categories into the table
     private void loadCategories() {
         tableModel.setRowCount(0);
         for (Category c : budget.getCategories()) {
@@ -149,10 +171,12 @@ public class BudgetViewFrame extends JFrame {
         updateInfoLabel();
     }
 
+    // Refresh category table after changes
     public void refreshCategoryTable() {
         loadCategories();
     }
 
+    // Update the top info label with budget summary
     private void updateInfoLabel() {
         infoLabel.setText(
                 "Income: " + budget.getCurrency().getSymbol() + " " + budget.getAvailableAmount()
@@ -161,6 +185,7 @@ public class BudgetViewFrame extends JFrame {
         );
     }
 
+    // Delete selected category from budget
     private void deleteSelectedCategory() {
         int row = table.getSelectedRow();
         if (row == -1) return;
@@ -170,6 +195,7 @@ public class BudgetViewFrame extends JFrame {
         refreshCategoryTable();
     }
 
+    // Delete the entire budget
     private void deleteBudget() {
         budgetManager.deleteBudget(budget);
         budgetListPanel.refreshBudgetList();

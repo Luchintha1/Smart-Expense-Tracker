@@ -6,6 +6,10 @@ import org.example.rules.RecommendationRule;
 import java.util.ArrayList;
 import java.util.List;
 
+/*
+    This is the base class for recommendation rules
+ */
+
 public class RecommendationEngine {
 
     private List<RecommendationRule> rules = new ArrayList<>();
@@ -14,6 +18,7 @@ public class RecommendationEngine {
         rules.add(rule);
     }
 
+    // Used as evaluate the rule through different rule classes
     public List<String> evaluate(Budget budget) {
         List<String> messages = new ArrayList<>();
 

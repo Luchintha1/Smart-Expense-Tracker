@@ -12,6 +12,7 @@ public enum Currency {
         this.symbol = symbol;
     }
 
+    // Use to select the correct currency symbol through available Currencies
     public String getSymbol() {
         return symbol;
     }
